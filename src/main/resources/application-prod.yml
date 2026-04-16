@@ -1,0 +1,86 @@
+# ============================================
+# MyTree Backend - Production Configuration
+# ============================================
+
+spring:
+  # Database Configuration (Production)
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  # JPA Configuration (Production)
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+    open-in-view: false
+  
+  # Flyway Configuration (Production)
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+    validate-on-migrate: true
+
+# Server Configuration (Production)
+server:
+  tomcat:
+    max-threads: 200
+    accept-count: 100
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+
+# Logging Configuration (Production)
+logging:
+  level:
+    root: WARN
+    com.mytree: INFO
+    org.springframework.web: WARN
+    org.springframework.security: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/mytree-backend.log
+    max-size: 10MB
+    max-history: 30
+
+# Disable Swagger in Production
+springdoc:
+  swagger-ui:
+    enabled: false
+
+# Production-specific MyTree Config
+mytree:
+  app:
+    base-url: ${APP_BASE_URL:https://api.mytree.space}
+  
+  # Firebase Configuration (prod)
+  firebase:
+    project-id: ${FIREBASE_PROJECT_ID}
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH}
+  
+  # Gemini AI Configuration (prod)
+  gemini:
+    api-key: ${GEMINI_API_KEY}
+    model: gemini-1.5-pro
+  
+  # Storage Configuration (prod - cloud)
+  storage:
+    type: cloud
+    bucket: ${STORAGE_BUCKET}

@@ -1,0 +1,234 @@
+# 🚀 MyTree Development Flow Guide
+
+> এই guide টি follow করলে আপনি সহজে milestone-based development করতে পারবেন
+
+---
+
+## 📋 প্রতিদিনের Development Routine
+
+### 1. শুরুতে (প্রতিদিন)
+```
+আজকে কোন milestone এ কাজ করব?
+```
+Agent `PROJECT_PLAN.md` চেক করে current milestone এর tasks দেখাবে।
+
+### 2. Task শুরু করার আগে
+```
+T1.1 task শুরু কর
+```
+Agent:
+- Task understand করবে
+- Required files তৈরি করবে
+- Code লিখবে
+- Comments বাংলায়/ইংরেজিতে দেবে
+
+### 3. Task শেষে
+```
+T1.1 complete করে PROJECT_PLAN update কর
+```
+Agent task checkbox ✅ mark করবে।
+
+---
+
+## 💬 Useful Prompts (Copy-Paste Ready)
+
+### Milestone Management
+```
+# Milestone status দেখতে
+Milestone 1 এর progress দাও
+
+# নতুন milestone শুরু করতে
+Milestone 2 শুরু কর
+
+# Milestone review
+Milestone 1 সব কাজ হয়েছে কিনা check কর
+```
+
+### Coding Tasks
+```
+# Entity তৈরি
+UserEntity তৈরি কর JPA annotation সহ
+
+# Repository তৈরি
+UserRepository তৈরি কর
+
+# Service তৈরি
+UserService তৈরি কর CRUD operations সহ
+
+# Controller তৈরি
+UserController তৈরি কর REST endpoints সহ
+
+# Migration তৈরি
+V2__users_table.sql migration তৈরি কর
+```
+
+### Testing & Documentation
+```
+# Postman update
+Postman collection এ User endpoints add কর
+
+# API test
+User registration endpoint test কর
+
+# Documentation update
+API_DOCS.md এ User endpoints add কর
+```
+
+### Docker & Database
+```
+# Docker শুরু
+PostgreSQL Docker container start কর
+
+# Migration run
+Flyway migration run কর
+
+# Database check
+Database tables দেখাও
+```
+
+---
+
+## 🎯 Milestone-wise Prompts
+
+### Milestone 1: Foundation
+```
+Spring Boot project initialize কর Gradle দিয়ে
+Package structure তৈরি কর
+Docker compose file তৈরি কর PostgreSQL এর জন্য
+Flyway setup কর
+SecurityConfig তৈরি কর
+GlobalExceptionHandler তৈরি কর
+Health check endpoint বানাও
+```
+
+### Milestone 2: Auth + Users
+```
+Firebase Admin SDK integrate কর
+FirebaseTokenService তৈরি কর
+FirebaseAuthFilter তৈরি কর
+V2__users_table.sql migration তৈরি কর
+UserEntity + Repository + Service তৈরি কর
+GET /api/me endpoint বানাও
+PATCH /api/me endpoint বানাও
+RBAC implement কর (ADMIN, VENDOR, FIELD_WORKER, PUBLIC)
+```
+
+### Milestone 3: QR Generation
+```
+VendorEntity তৈরি কর
+V3__vendors_qr_tables.sql migration তৈরি কর
+QrRecordEntity + QrRecordPlantEntity তৈরি কর
+QrService তৈরি কর single/batch QR এর জন্য
+QrPngService তৈরি কর QR image generate করতে
+POST /api/vendor/qr/single endpoint বানাও
+POST /api/vendor/qr/batch endpoint বানাও
+GET /api/qr/{recordId} endpoint বানাও (public)
+```
+
+### Milestone 4: Planting
+```
+V4__planting_tables.sql migration তৈরি কর
+TreePlantingEntity + TreePhotoEntity তৈরি কর
+PlantingService তৈরি কর validation সহ
+TreePrivacyService তৈরি কর (exact vs masked DTO)
+POST /api/plantings endpoint বানাও
+GET /api/plantings/{id} endpoint বানাও privacy rules সহ
+Idempotency implement কর requestId দিয়ে
+```
+
+### Milestone 5: Verification
+```
+V5__verification_tables.sql migration তৈরি কর
+AiVerificationEntity + AdminReviewEntity তৈরি কর
+JobEntity তৈরি কর async queue এর জন্য
+GeminiClient তৈরি কর API integration এ
+VerificationService তৈরি কর threshold সহ (70/40)
+AiVerificationWorker তৈরি কর @Async এ
+GET /api/admin/verifications/flagged endpoint বানাও
+POST /api/admin/verifications/{id}/approve endpoint বানাও
+POST /api/admin/verifications/{id}/reject endpoint বানাও
+Audit logging add কর admin actions এ
+```
+
+### Milestone 6: Map + Stats
+```
+MapQueryService তৈরি কর bbox + pagination সহ
+GET /api/map/trees endpoint বানাও
+StatsService তৈরি কর counters এর জন্য
+GET /api/stats/home endpoint বানাও
+GET /api/stats/districts endpoint বানাও
+Swagger/OpenAPI documentation generate কর
+Final Postman collection export কর
+Docker production config তৈরি কর
+Deployment guide লিখ
+```
+
+---
+
+## ✅ Client Demo Checklist
+
+প্রতিটি milestone শেষে এগুলো করুন:
+
+### Postman Test
+```
+Postman এ সব endpoints test কর এই milestone এর
+```
+
+### Error Response Check
+```
+Error responses সব ঠিক আছে কিনা check কর
+```
+
+### Documentation
+```
+API_DOCS.md update হয়েছে কিনা verify কর
+```
+
+### Demo Preparation
+```
+Client demo এর জন্য summary দাও এই milestone এর
+```
+
+---
+
+## 🔧 Troubleshooting
+
+### Database Connection Error
+```
+Docker container running আছে কিনা check কর
+```
+
+### Firebase Token Error
+```
+Firebase service account file সঠিক path এ আছে কিনা check কর
+```
+
+### Build Error
+```
+Gradle/Maven build errors দেখাও এবং fix কর
+```
+
+---
+
+## 📚 Reference Files
+
+| File | Purpose |
+|------|---------|
+| `docs/PROJECT_PLAN.md` | Milestone tracker, task checklist |
+| `docs/API_DOCS.md` | API documentation |
+| `docs/postman/MyTree_API.postman_collection.json` | Postman collection |
+| `.github/copilot/agents/backend-dev.agent.md` | Agent instructions |
+
+---
+
+## 🎉 Success Indicators
+
+প্রতিটি milestone শেষে যা ensure করবেন:
+
+✅ সব planned endpoints working  
+✅ Postman collection updated  
+✅ API documentation updated  
+✅ PROJECT_PLAN.md tasks checked  
+✅ No hardcoded credentials  
+✅ Error handling in place  
+✅ Privacy rules followed (GPS, phone)

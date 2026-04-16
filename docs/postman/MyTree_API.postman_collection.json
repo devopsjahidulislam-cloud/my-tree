@@ -1,0 +1,443 @@
+{
+	"info": {
+		"_postman_id": "mytree-api-collection",
+		"name": "🌳 MyTree API",
+		"description": "MyTree Backend API Collection - Tree Planting Verification System\n\n## Setup Instructions\n\n1. Set `baseUrl` variable to your server URL\n2. Get Firebase ID Token from your app\n3. Set `authToken` variable with the token\n4. Start testing!\n\n## Milestones\n- M1: Foundation (Health check)\n- M2: Auth + Users (/me)\n- M3: QR Generation (vendor/qr/*)\n- M4: Planting Submission\n- M5: AI Verification + Admin Review\n- M6: Map + Stats",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "authToken",
+			"value": "YOUR_FIREBASE_ID_TOKEN_HERE",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "🏥 M1 - Foundation",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": ["{{baseUrl}}"],
+							"path": ["health"]
+						},
+						"description": "Check if the server is running"
+					}
+				},
+				{
+					"name": "API Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/info",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "info"]
+						},
+						"description": "Get API version and info"
+					}
+				}
+			]
+		},
+		{
+			"name": "👤 M2 - Users",
+			"item": [
+				{
+					"name": "Get My Profile",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/me",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "me"]
+						},
+						"description": "Get current logged in user profile"
+					}
+				},
+				{
+					"name": "Update My Profile",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Name\",\n  \"avatarUrl\": \"https://example.com/avatar.jpg\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/me",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "me"]
+						},
+						"description": "Update current user's name or avatar"
+					}
+				}
+			]
+		},
+		{
+			"name": "🏷️ M3 - QR Generation",
+			"item": [
+				{
+					"name": "Create Single QR",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"plantName\": \"Mango Tree\",\n  \"category\": \"FRUIT\",\n  \"size\": \"MEDIUM\",\n  \"referencePhotos\": [\n    \"https://storage.mytree.space/vendor-photos/sample.jpg\"\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/vendor/qr/single",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "vendor", "qr", "single"]
+						},
+						"description": "Create a single QR code for one plant\n\n**Categories:** FRUIT, TIMBER, MEDICINAL, ORNAMENTAL, SHADE, OTHER\n\n**Sizes:** SMALL, MEDIUM, LARGE"
+					}
+				},
+				{
+					"name": "Create Batch QR",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"batchName\": \"Spring Planting Batch\",\n  \"plants\": [\n    {\n      \"plantName\": \"Mango Tree\",\n      \"category\": \"FRUIT\",\n      \"size\": \"MEDIUM\",\n      \"referencePhotos\": [\"https://...\"]\n    },\n    {\n      \"plantName\": \"Neem Tree\",\n      \"category\": \"MEDICINAL\",\n      \"size\": \"LARGE\",\n      \"referencePhotos\": [\"https://...\"]\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/vendor/qr/batch",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "vendor", "qr", "batch"]
+						},
+						"description": "Create a batch QR code with multiple plant items"
+					}
+				},
+				{
+					"name": "Upload Vendor Photos",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "multipart/form-data"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "qrRecordPlantId",
+									"value": "plant-uuid-here",
+									"type": "text"
+								},
+								{
+									"key": "photos",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/vendor/photos",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "vendor", "photos"]
+						},
+						"description": "Upload reference photos for a plant"
+					}
+				},
+				{
+					"name": "Get QR Record (Scan Fetch)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/qr/:recordId",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "qr", ":recordId"],
+							"variable": [
+								{
+									"key": "recordId",
+									"value": "your-qr-record-id"
+								}
+							]
+						},
+						"description": "Get QR record info when scanning (Public endpoint)"
+					}
+				}
+			]
+		},
+		{
+			"name": "🌱 M4 - Planting",
+			"item": [
+				{
+					"name": "Submit Planting",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"qrRecordId\": \"qr-record-uuid\",\n  \"qrRecordPlantId\": null,\n  \"lat\": 23.8103,\n  \"lng\": 90.4125,\n  \"plantedAt\": \"2026-04-15T09:30:00Z\",\n  \"photos\": [\n    \"https://storage.mytree.space/planting-photos/abc.jpg\",\n    \"https://storage.mytree.space/planting-photos/def.jpg\"\n  ],\n  \"requestId\": \"client-generated-uuid-for-idempotency\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/plantings",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "plantings"]
+						},
+						"description": "Submit a tree planting record\n\n**Note:** \n- `qrRecordPlantId` is required for BATCH QR, null for SINGLE\n- `requestId` is for preventing duplicate submissions"
+					}
+				},
+				{
+					"name": "Get Tree Profile",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/plantings/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "plantings", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "tree-planting-uuid"
+								}
+							]
+						},
+						"description": "Get tree planting profile\n\n**Privacy Rules:**\n- Public: Only VERIFIED, GPS blurred\n- Logged in: Exact GPS for verified trees\n- Admin: Full access"
+					}
+				},
+				{
+					"name": "Get Tree Profile (Authenticated)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/plantings/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "plantings", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "tree-planting-uuid"
+								}
+							]
+						},
+						"description": "Get tree planting profile with authentication (shows exact GPS)"
+					}
+				}
+			]
+		},
+		{
+			"name": "⚠️ M5 - Verification (Admin)",
+			"item": [
+				{
+					"name": "Get Flagged Queue",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/verifications/flagged?page=0&size=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "verifications", "flagged"],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get list of flagged plantings for manual review\n\n**Admin only**"
+					}
+				},
+				{
+					"name": "Approve Planting",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notes\": \"Verified manually. Photos match despite angle difference.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/verifications/:id/approve",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "verifications", ":id", "approve"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "tree-planting-uuid"
+								}
+							]
+						},
+						"description": "Approve a flagged planting\n\n**Admin only**"
+					}
+				},
+				{
+					"name": "Reject Planting",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notes\": \"Photos do not match. Different plant species.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/verifications/:id/reject",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "verifications", ":id", "reject"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "tree-planting-uuid"
+								}
+							]
+						},
+						"description": "Reject a flagged planting\n\n**Admin only**"
+					}
+				}
+			]
+		},
+		{
+			"name": "🗺️ M6 - Map & Stats",
+			"item": [
+				{
+					"name": "Get Trees for Map",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/map/trees?bbox=90.3,23.7,90.5,23.9&page=0&size=100",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "map", "trees"],
+							"query": [
+								{
+									"key": "bbox",
+									"value": "90.3,23.7,90.5,23.9",
+									"description": "minLng,minLat,maxLng,maxLat"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "100"
+								},
+								{
+									"key": "category",
+									"value": "FRUIT",
+									"disabled": true
+								},
+								{
+									"key": "district",
+									"value": "Dhaka",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get verified trees for map display within bounding box"
+					}
+				},
+				{
+					"name": "Get Dashboard Stats",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/stats/home",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "stats", "home"]
+						},
+						"description": "Get dashboard statistics (today, month, year, all-time)"
+					}
+				},
+				{
+					"name": "Get District Stats",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/stats/districts?limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "stats", "districts"],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get tree counts by district"
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,46 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Firebase credentials (keep example, ignore actual)
+src/main/resources/firebase/*.json
+!src/main/resources/firebase/.gitkeep
+
+# Build outputs
+target/
+out/
+
+# Test outputs
+test-output/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
