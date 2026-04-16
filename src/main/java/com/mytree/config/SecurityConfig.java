@@ -1,5 +1,7 @@
 package com.mytree.config;
 
+import com.mytree.auth.security.FirebaseAuthFilter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -9,19 +11,24 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * Spring Security Configuration for MyTree Backend
  * 
- * Phase 1: Basic setup with public endpoints
- * Phase 2: Firebase Auth integration will be added
+ * - Firebase Auth integration with JWT token validation
+ * - Role-based access control (ADMIN, VENDOR, FIELD_WORKER, PUBLIC)
+ * - Stateless API security
  * 
  * @author MyTree Team
  */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
+@RequiredArgsConstructor
 public class SecurityConfig {
+
+    private final FirebaseAuthFilter firebaseAuthFilter;
 
     /**
      * Public endpoints that don't require authentication
@@ -53,6 +60,13 @@ public class SecurityConfig {
         "/api/plantings/**",    // Tree profiles (with privacy)
     };
 
+    /**
+     * Admin-only endpoints
+     */
+    private static final String[] ADMIN_ENDPOINTS = {
+        "/api/admin/**",
+    };
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -75,13 +89,21 @@ public class SecurityConfig {
                 // OPTIONS requests for CORS
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 
+                // Admin-only endpoints
+                .requestMatchers(ADMIN_ENDPOINTS).hasRole("ADMIN")
+                
+                // Vendor endpoints
+                .requestMatchers("/api/vendor/**").hasAnyRole("ADMIN", "VENDOR")
+                
+                // Field worker endpoints
+                .requestMatchers("/api/fieldwork/**").hasAnyRole("ADMIN", "VENDOR", "FIELD_WORKER")
+                
                 // All other requests require authentication
-                // (Will be enforced after Firebase Auth is added in M2)
-                .anyRequest().permitAll() // TODO: Change to .authenticated() in M2
-            );
-
-        // TODO: Add Firebase Auth filter in M2
-        // http.addFilterBefore(firebaseAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                .anyRequest().authenticated()
+            )
+            
+            // Add Firebase Auth filter before UsernamePasswordAuthenticationFilter
+            .addFilterBefore(firebaseAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

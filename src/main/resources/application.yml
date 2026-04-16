@@ -58,7 +58,18 @@ mytree:
     version: 1.0.0
     base-url: ${APP_BASE_URL:http://localhost:8080}
   
-  # AI Verification Thresholds
+  # Firebase Configuration
+  firebase:
+    enabled: ${FIREBASE_ENABLED:true}
+    project-id: ${FIREBASE_PROJECT_ID:}
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH:firebase/firebase-service-account.json}
+  
+  # AI Verification Configuration (for M5)
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: gemini-1.5-flash
+  
+  # Verification Thresholds
   verification:
     auto-verify-threshold: 70
     flag-threshold: 40

@@ -13,8 +13,9 @@
 		},
 		{
 			"key": "authToken",
-			"value": "YOUR_FIREBASE_ID_TOKEN_HERE",
-			"type": "string"
+			"value": "mock-token-test-user-001",
+			"type": "string",
+			"description": "Mock token for dev mode. Format: mock-token-{firebase-uid}"
 		}
 	],
 	"auth": {
@@ -61,6 +62,7 @@
 		},
 		{
 			"name": "👤 M2 - Users",
+			"description": "User authentication and profile management.\n\n**Mock Auth (Dev Mode):**\nWhen `firebase.enabled=false`, use mock tokens:\n- Format: `mock-token-{firebase-uid}`\n- Example: `mock-token-test-user-001`\n\n**Mock Token Info:**\n- uid: {uid} from token\n- name: Mock User\n- phone: +8801700000000\n- email: mock@mytree.space",
 			"item": [
 				{
 					"name": "Get My Profile",
@@ -95,6 +97,19 @@
 							"path": ["api", "me"]
 						},
 						"description": "Update current user's name or avatar"
+					}
+				},
+				{
+					"name": "Get My Role",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/me/role",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "me", "role"]
+						},
+						"description": "Get current user's role (ADMIN, VENDOR, FIELD_WORKER, PUBLIC)"
 					}
 				}
 			]

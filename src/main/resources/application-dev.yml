@@ -47,8 +47,9 @@ logging:
 
 # Development-specific MyTree Config
 mytree:
-  # Firebase Configuration (dev)
+  # Firebase Configuration (dev) - disabled by default for local testing
   firebase:
+    enabled: ${FIREBASE_ENABLED:false}
     project-id: ${FIREBASE_PROJECT_ID:mytree-dev}
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:firebase/firebase-service-account.json}
   
