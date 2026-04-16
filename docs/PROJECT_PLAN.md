@@ -9,14 +9,14 @@
 
 | Milestone | Description | Status | Completion |
 |-----------|-------------|--------|------------|
-| M1 (Week 1) | Foundation & Project Setup | � Complete | 100% |
-| M2 (Week 2) | Firebase Auth + RBAC + Users | 🔴 Not Started | 0% |
+| M1 (Week 1) | Foundation & Project Setup | ✅ Complete | 100% |
+| M2 (Week 2) | Firebase Auth + RBAC + Users | ✅ Complete | 100% |
 | M3 (Week 3) | QR Generation + Vendor Photos | 🔴 Not Started | 0% |
 | M4 (Week 4) | Planting Submission Flow | 🔴 Not Started | 0% |
 | M5 (Week 5) | Gemini AI Verification + Admin Review | 🔴 Not Started | 0% |
 | M6 (Week 6) | Map + Stats + Dashboard | 🔴 Not Started | 0% |
 
-**Current Milestone:** M2  
+**Current Milestone:** M3  
 **Last Updated:** April 17, 2026
 
 ---
@@ -63,18 +63,18 @@
 **Target:** Firebase token verification, local user table, role-based access
 
 ### Tasks
-- [ ] **T2.1** Firebase Admin SDK integration
-- [ ] **T2.2** FirebaseTokenService (verify ID token)
-- [ ] **T2.3** FirebaseAuthFilter (request filter)
-- [ ] **T2.4** V2__users_table.sql migration
-- [ ] **T2.5** UserEntity + UserRepository
-- [ ] **T2.6** UserService (create/update/find)
-- [ ] **T2.7** RBAC implementation (ADMIN, VENDOR, FIELD_WORKER, PUBLIC)
-- [ ] **T2.8** CurrentUser resolver
-- [ ] **T2.9** `GET /api/me` endpoint
-- [ ] **T2.10** `PATCH /api/me` endpoint
-- [ ] **T2.11** Phone E164 validation
-- [ ] **T2.12** Update Postman collection
+- [x] **T2.1** Firebase Admin SDK integration
+- [x] **T2.2** FirebaseTokenService (verify ID token)
+- [x] **T2.3** FirebaseAuthFilter (request filter)
+- [x] **T2.4** V2__users_table.sql migration
+- [x] **T2.5** UserEntity + UserRepository
+- [x] **T2.6** UserService (create/update/find)
+- [x] **T2.7** RBAC implementation (ADMIN, VENDOR, FIELD_WORKER, PUBLIC)
+- [x] **T2.8** CurrentUser resolver
+- [x] **T2.9** `GET /api/me` endpoint
+- [x] **T2.10** `PATCH /api/me` endpoint
+- [x] **T2.11** Phone E164 validation
+- [x] **T2.12** Update Postman collection
 
 ### Database Tables (M2)
 ```sql
@@ -96,13 +96,18 @@ users (
 |--------|----------|-------------|------|-------|
 | GET | /api/me | Get current user profile | ✅ | ALL |
 | PATCH | /api/me | Update profile (name/avatar) | ✅ | ALL |
+| GET | /api/me/role | Get current user's role | ✅ | ALL |
 
 ### Deliverables
 ```
 ✅ Firebase Phone OTP authentication working
+✅ Mock auth mode for dev (mock-token-{uid})
 ✅ Local user created on first login
-✅ Role-based endpoint protection
-✅ Postman collection with auth
+✅ Role-based endpoint protection (ADMIN, VENDOR, FIELD_WORKER, PUBLIC)
+✅ @CurrentUser annotation for injecting authenticated user
+✅ E164 phone number validation
+✅ V2 & V3 Flyway migrations for users table
+✅ Postman collection with mock auth tokens
 ```
 
 ---
