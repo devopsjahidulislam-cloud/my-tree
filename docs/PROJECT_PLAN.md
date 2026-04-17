@@ -1,7 +1,42 @@
 # 🌳 MyTree Backend Development Plan
 
 > **প্রজেক্ট:** MyTree - QR + GPS + Photo + AI Verification দিয়ে গাছ লাগানোর verifiable record তৈরি  
-> **Tech Stack:** Java Spring Boot + PostgreSQL + Firebase Auth + Gemini AI
+> **Platform:** React Native App (iOS/Android) + Separate Backend  
+> **Tech Stack:** Java Spring Boot + PostgreSQL + Firebase Auth + Gemini AI + Hyperledger Fabric
+
+---
+
+## 🏗️ Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    React Native App                              │
+│  ┌───────────────┐  ┌───────────────┐  ┌───────────────┐        │
+│  │ Local SQLite  │  │ Offline Queue │  │ Sync Manager  │        │
+│  │ (WatermelonDB)│  │ (Pending Ops) │  │ (Background)  │        │
+│  └───────────────┘  └───────────────┘  └───────────────┘        │
+└─────────────────────────────────────────────────────────────────┘
+                              │ REST API (Online)
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    Spring Boot Backend                           │
+│  ┌───────────────┐  ┌───────────────┐  ┌───────────────┐        │
+│  │ Auth Service  │  │ Sync Service  │  │ Blockchain    │        │
+│  │ (Firebase)    │  │ (Delta Sync)  │  │ Service       │        │
+│  └───────────────┘  └───────────────┘  └───────────────┘        │
+│                              │                  │                │
+│  ┌───────────────┐  ┌───────────────┐  ┌───────────────┐        │
+│  │ PostgreSQL    │  │ Redis Cache   │  │ Hyperledger   │        │
+│  │ (Primary DB)  │  │ (Rate Limit)  │  │ Fabric        │        │
+│  └───────────────┘  └───────────────┘  └───────────────┘        │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Key Features
+- **Offline-First:** App works without internet, syncs when online
+- **Delta Sync:** Only sync changed records (lastSyncAt timestamp)
+- **Private Blockchain:** Hyperledger Fabric for NFT certificates
+- **Conflict Resolution:** Server-wins strategy with conflict logging
 
 ---
 
@@ -15,6 +50,8 @@
 | M4 (Week 4) | Planting Submission Flow | 🔴 Not Started | 0% |
 | M5 (Week 5) | Gemini AI Verification + Admin Review | 🔴 Not Started | 0% |
 | M6 (Week 6) | Map + Stats + Dashboard | 🔴 Not Started | 0% |
+| M7 (Week 7) | Offline Sync APIs | 🔴 Not Started | 0% |
+| M8 (Week 8) | Hyperledger Fabric + NFT | 🔴 Not Started | 0% |
 
 **Current Milestone:** M3  
 **Last Updated:** April 17, 2026
@@ -427,6 +464,180 @@ Score < 40  → FLAGGED/REJECTED ❌
 
 ---
 
+## 🎯 Milestone 7: Offline Sync APIs (Week 7)
+**Target:** Delta sync endpoints for React Native app offline support
+
+### Tasks
+- [ ] **T7.1** SyncMetadata table (user sync tracking)
+- [ ] **T7.2** V7__sync_tables.sql migration
+- [ ] **T7.3** SyncService (delta calculation)
+- [ ] **T7.4** ConflictResolver (server-wins strategy)
+- [ ] **T7.5** `POST /api/sync/pull` (get server changes)
+- [ ] **T7.6** `POST /api/sync/push` (upload local changes)
+- [ ] **T7.7** `GET /api/sync/status` (sync health check)
+- [ ] **T7.8** Batch operations support
+- [ ] **T7.9** Conflict logging for debugging
+- [ ] **T7.10** Update Postman collection
+
+### Database Tables (M7)
+```sql
+-- sync_metadata (per user sync tracking)
+sync_metadata (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users,
+  entity_type VARCHAR NOT NULL, -- USER, PLANTING, QR_RECORD
+  last_sync_at TIMESTAMP NOT NULL,
+  sync_version BIGINT DEFAULT 0,
+  created_at TIMESTAMP,
+  updated_at TIMESTAMP
+)
+
+-- sync_conflicts (conflict log)
+sync_conflicts (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users,
+  entity_type VARCHAR NOT NULL,
+  entity_id UUID NOT NULL,
+  client_data JSONB,
+  server_data JSONB,
+  resolution VARCHAR, -- SERVER_WINS, CLIENT_WINS, MERGED
+  resolved_at TIMESTAMP,
+  created_at TIMESTAMP
+)
+```
+
+### API Endpoints (M7)
+| Method | Endpoint | Description | Auth | Roles |
+|--------|----------|-------------|------|-------|
+| POST | /api/sync/pull | Get changes since lastSyncAt | ✅ | ALL |
+| POST | /api/sync/push | Upload local changes | ✅ | ALL |
+| GET | /api/sync/status | Get sync status | ✅ | ALL |
+
+### Sync Pull Request
+```json
+{
+  "lastSyncAt": "2026-04-15T10:00:00Z",
+  "entities": ["USER", "PLANTING", "QR_RECORD"]
+}
+```
+
+### Sync Pull Response
+```json
+{
+  "success": true,
+  "data": {
+    "serverTime": "2026-04-17T12:00:00Z",
+    "changes": {
+      "users": [{"id": "...", "_action": "UPDATE", ...}],
+      "plantings": [{"id": "...", "_action": "CREATE", ...}],
+      "qrRecords": []
+    },
+    "hasMore": false
+  }
+}
+```
+
+### Deliverables
+```
+✅ Delta sync based on lastSyncAt timestamp
+✅ Batch push/pull support
+✅ Conflict detection and logging
+✅ Server-wins resolution strategy
+✅ Pagination for large sync payloads
+```
+
+---
+
+## 🎯 Milestone 8: Hyperledger Fabric + NFT (Week 8)
+**Target:** Private blockchain integration for tree planting certificates
+
+### Tasks
+- [ ] **T8.1** Hyperledger Fabric network setup (Docker)
+- [ ] **T8.2** Chaincode development (TreePlantingContract)
+- [ ] **T8.3** FabricGatewayService (Java SDK integration)
+- [ ] **T8.4** CertificateService (NFT minting on verification)
+- [ ] **T8.5** `POST /api/certificates/mint` (mint NFT)
+- [ ] **T8.6** `GET /api/certificates/{id}` (get certificate)
+- [ ] **T8.7** `GET /api/certificates/verify/{hash}` (verify on-chain)
+- [ ] **T8.8** Certificate PDF generation
+- [ ] **T8.9** QR code linking to blockchain record
+- [ ] **T8.10** Update Postman collection
+
+### Hyperledger Fabric Setup
+```yaml
+# Network: mytree-network
+# Organizations: MyTreeOrg, ValidatorOrg
+# Channel: mytree-channel
+# Chaincode: tree-planting-contract
+
+# Chaincode Functions:
+- CreateTreeRecord(plantingId, planter, location, timestamp)
+- VerifyTreeRecord(plantingId, verifier, score)
+- MintCertificate(plantingId, certificateData)
+- GetTreeRecord(plantingId)
+- GetCertificate(certificateId)
+- QueryByPlanter(planterId)
+```
+
+### Database Tables (M8)
+```sql
+-- certificates (NFT metadata)
+certificates (
+  id UUID PRIMARY KEY,
+  tree_planting_id UUID UNIQUE REFERENCES tree_plantings,
+  blockchain_tx_id VARCHAR UNIQUE,
+  certificate_hash VARCHAR UNIQUE,
+  minted_at TIMESTAMP,
+  pdf_url VARCHAR,
+  metadata JSONB,
+  created_at TIMESTAMP
+)
+```
+
+### API Endpoints (M8)
+| Method | Endpoint | Description | Auth | Roles |
+|--------|----------|-------------|------|-------|
+| POST | /api/certificates/mint | Mint NFT for verified tree | ✅ | SYSTEM |
+| GET | /api/certificates/{id} | Get certificate details | ⚡ | ALL |
+| GET | /api/certificates/verify/{hash} | Verify on blockchain | ❌ | PUBLIC |
+| GET | /api/me/certificates | Get my certificates | ✅ | ALL |
+
+### Certificate Response
+```json
+{
+  "success": true,
+  "data": {
+    "id": "cert-uuid",
+    "treePlantingId": "planting-uuid",
+    "blockchainTxId": "0x...",
+    "certificateHash": "sha256:...",
+    "verificationUrl": "https://mytree.space/verify/sha256:...",
+    "pdfUrl": "https://storage.mytree.space/certs/cert-uuid.pdf",
+    "mintedAt": "2026-04-15T12:00:00Z",
+    "tree": {
+      "name": "Mango Tree",
+      "location": "Dhaka, Bangladesh",
+      "plantedAt": "2026-04-15T09:30:00Z"
+    },
+    "planter": {
+      "name": "John Doe"
+    }
+  }
+}
+```
+
+### Deliverables
+```
+✅ Hyperledger Fabric network running in Docker
+✅ Tree planting chaincode deployed
+✅ Automatic NFT minting on VERIFIED status
+✅ Certificate PDF generation
+✅ Public verification endpoint
+✅ Blockchain explorer integration (optional)
+```
+
+---
+
 ## 📝 Phase 2-3 Features (Future)
 
 এই milestones complete হলে পরে যোগ হবে:
@@ -434,7 +645,6 @@ Score < 40  → FLAGGED/REJECTED ❌
 - 🏆 Leaderboard & rewards
 - 🌍 Carbon calculation
 - 📡 NDVI satellite integration
-- 🎨 NFT certificates
 - 📊 Advanced analytics
 
 ---
@@ -464,6 +674,14 @@ STORAGE_BUCKET=your-storage-bucket
 
 # App
 APP_BASE_URL=https://mytree.space
+
+# Hyperledger Fabric
+FABRIC_NETWORK_PATH=/path/to/fabric-network
+FABRIC_CHANNEL_NAME=mytree-channel
+FABRIC_CHAINCODE_NAME=tree-planting-contract
+FABRIC_MSP_ID=MyTreeOrgMSP
+FABRIC_WALLET_PATH=/path/to/wallet
+FABRIC_CONNECTION_PROFILE=/path/to/connection-profile.json
 ```
 
 ---
@@ -488,6 +706,9 @@ APP_BASE_URL=https://mytree.space
 | 🧪 Integration Tests | Controller + MockMvc tests | ✅ M2 |
 | 🐳 Docker | Multi-stage Dockerfile + Compose | ✅ M2 |
 | 📊 Error Codes | Centralized ErrorCode enum | ✅ M2 |
+| 📱 Offline Sync | Delta sync for React Native | 🔴 M7 |
+| ⛓️ Blockchain | Hyperledger Fabric integration | 🔴 M8 |
+| 🎫 NFT Certs | Certificate minting on verification | 🔴 M8 |
 
 ---
 
@@ -498,6 +719,8 @@ APP_BASE_URL=https://mytree.space
 | M1 | Week 1 | _________ |
 | M2 | Week 2 | _________ |
 | M3 | Week 3 | _________ |
+| M7 | Week 7 | _________ |
+| M8 | Week 8 | _________ |
 | M4 | Week 4 | _________ |
 | M5 | Week 5 | _________ |
 | M6 | Week 6 | _________ |
