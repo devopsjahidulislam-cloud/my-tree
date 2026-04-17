@@ -166,10 +166,15 @@
 		},
 		{
 			"name": "🏷️ M3 - QR Generation",
+			"description": "QR code generation endpoints for vendors.\\n\\n**Required Role:** VENDOR or ADMIN\\n\\n**Use vendorToken variable for testing vendor endpoints.**",
 			"item": [
 				{
 					"name": "Create Single QR",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{vendorToken}}", "type": "string"}]
+						},
 						"method": "POST",
 						"header": [
 							{
@@ -179,19 +184,23 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"plantName\": \"Mango Tree\",\n  \"category\": \"FRUIT\",\n  \"size\": \"MEDIUM\",\n  \"referencePhotos\": [\n    \"https://storage.mytree.space/vendor-photos/sample.jpg\"\n  ]\n}"
+							"raw": "{\n  \"plantName\": \"Mango Tree\",\n  \"category\": \"FRUIT\",\n  \"size\": \"MEDIUM\",\n  \"description\": \"A healthy mango sapling ready for planting\",\n  \"referencePhotos\": [\n    \"https://storage.mytree.space/vendor-photos/mango-sample.jpg\"\n  ]\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/vendor/qr/single",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "vendor", "qr", "single"]
 						},
-						"description": "Create a single QR code for one plant\n\n**Categories:** FRUIT, TIMBER, MEDICINAL, ORNAMENTAL, SHADE, OTHER\n\n**Sizes:** SMALL, MEDIUM, LARGE"
+						"description": "Create a single QR code for one plant\\n\\n**Requires:** VENDOR or ADMIN role\\n\\n**Categories:** FRUIT, TIMBER, MEDICINAL, ORNAMENTAL, SHADE, OTHER\\n\\n**Sizes:** SMALL, MEDIUM, LARGE"
 					}
 				},
 				{
 					"name": "Create Batch QR",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{vendorToken}}", "type": "string"}]
+						},
 						"method": "POST",
 						"header": [
 							{
@@ -201,55 +210,61 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"batchName\": \"Spring Planting Batch\",\n  \"plants\": [\n    {\n      \"plantName\": \"Mango Tree\",\n      \"category\": \"FRUIT\",\n      \"size\": \"MEDIUM\",\n      \"referencePhotos\": [\"https://...\"]\n    },\n    {\n      \"plantName\": \"Neem Tree\",\n      \"category\": \"MEDICINAL\",\n      \"size\": \"LARGE\",\n      \"referencePhotos\": [\"https://...\"]\n    }\n  ]\n}"
+							"raw": "{\n  \"batchName\": \"Spring Planting Batch 2026\",\n  \"plants\": [\n    {\n      \"plantName\": \"Mango Tree\",\n      \"category\": \"FRUIT\",\n      \"size\": \"MEDIUM\",\n      \"description\": \"Healthy mango sapling\",\n      \"referencePhotos\": [\"https://storage.mytree.space/vendor-photos/mango.jpg\"]\n    },\n    {\n      \"plantName\": \"Neem Tree\",\n      \"category\": \"MEDICINAL\",\n      \"size\": \"LARGE\",\n      \"description\": \"Neem tree with strong roots\",\n      \"referencePhotos\": [\"https://storage.mytree.space/vendor-photos/neem.jpg\"]\n    }\n  ]\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/vendor/qr/batch",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "vendor", "qr", "batch"]
 						},
-						"description": "Create a batch QR code with multiple plant items"
+						"description": "Create a batch QR code with multiple plants\\n\\n**Requires:** VENDOR or ADMIN role"
 					}
 				},
 				{
-					"name": "Upload Vendor Photos",
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "multipart/form-data"
-							}
-						],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "qrRecordPlantId",
-									"value": "plant-uuid-here",
-									"type": "text"
-								},
-								{
-									"key": "photos",
-									"type": "file",
-									"src": []
-								}
-							]
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/vendor/photos",
-							"host": ["{{baseUrl}}"],
-							"path": ["api", "vendor", "photos"]
-						},
-						"description": "Upload reference photos for a plant"
-					}
-				},
-				{
-					"name": "Get QR Record (Scan Fetch)",
+					"name": "Get My QR Records",
 					"request": {
 						"auth": {
-							"type": "noauth"
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{vendorToken}}", "type": "string"}]
 						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/vendor/qr/my?page=0&size=20",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "vendor", "qr", "my"],
+							"query": [
+								{"key": "page", "value": "0"},
+								{"key": "size", "value": "20"}
+							]
+						},
+						"description": "Get paginated list of QR codes created by the current vendor"
+					}
+				},
+				{
+					"name": "Deactivate QR Record",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{vendorToken}}", "type": "string"}]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/vendor/qr/:recordId",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "vendor", "qr", ":recordId"],
+							"variable": [
+								{"key": "recordId", "value": "your-qr-record-id"}
+							]
+						},
+						"description": "Deactivate a QR code. Only the owner can deactivate."
+					}
+				},
+				{
+					"name": "Get QR Record (Scan - Public)",
+					"request": {
+						"auth": {"type": "noauth"},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -257,13 +272,46 @@
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "qr", ":recordId"],
 							"variable": [
-								{
-									"key": "recordId",
-									"value": "your-qr-record-id"
-								}
+								{"key": "recordId", "value": "your-qr-record-id"}
 							]
 						},
-						"description": "Get QR record info when scanning (Public endpoint)"
+						"description": "Get QR record info when scanning (Public endpoint - no auth required)"
+					}
+				},
+				{
+					"name": "Get QR PNG Image",
+					"request": {
+						"auth": {"type": "noauth"},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/qr/:recordId/png?size=300",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "qr", ":recordId", "png"],
+							"query": [
+								{"key": "size", "value": "300", "description": "QR image size in pixels"}
+							],
+							"variable": [
+								{"key": "recordId", "value": "your-qr-record-id"}
+							]
+						},
+						"description": "Download QR code as PNG image (Public endpoint)"
+					}
+				},
+				{
+					"name": "Get QR Details (Authenticated)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/qr/:recordId/details",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "qr", ":recordId", "details"],
+							"variable": [
+								{"key": "recordId", "value": "your-qr-record-id"}
+							]
+						},
+						"description": "Get detailed QR record info (requires authentication)"
 					}
 				}
 			]
