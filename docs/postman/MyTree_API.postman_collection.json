@@ -13,21 +13,21 @@
 		},
 		{
 			"key": "authToken",
-			"value": "mock-token-test-user-001",
+			"value": "mock-token-user001",
 			"type": "string",
-			"description": "Mock token for dev mode. Format: mock-token-{firebase-uid}"
+			"description": "Mock token for dev mode. Format: mock-token-{uid}"
 		},
 		{
 			"key": "adminToken",
-			"value": "mock-token-admin-001",
+			"value": "mock-token-admin",
 			"type": "string",
-			"description": "Admin mock token for testing admin endpoints"
+			"description": "Admin mock token (seeded user: mock-admin)"
 		},
 		{
 			"key": "vendorToken",
-			"value": "mock-token-vendor-001",
+			"value": "mock-token-vendor",
 			"type": "string",
-			"description": "Vendor mock token for testing vendor endpoints"
+			"description": "Vendor mock token (seeded user: mock-vendor)"
 		}
 	],
 	"event": [
@@ -160,6 +160,55 @@
 							"path": ["api", "me", "role"]
 						},
 						"description": "Get current user's role (ADMIN, VENDOR, FIELD_WORKER, PUBLIC)"
+					}
+				}
+			]
+		},
+		{
+			"name": "🔐 Admin",
+			"description": "Admin-only endpoints for user management.\\n\\n**Required Role:** ADMIN\\n\\n**Use adminToken variable for testing.**\\n\\n**Test tokens (seeded users):**\\n- `mock-token-admin` → ADMIN role\\n- `mock-token-vendor` → VENDOR role",
+			"item": [
+				{
+					"name": "Assign Role to User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{adminToken}}", "type": "string"}]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/users/:userId/role?role=VENDOR",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "users", ":userId", "role"],
+							"query": [
+								{"key": "role", "value": "VENDOR", "description": "VENDOR, FIELD_WORKER, or PUBLIC (cannot assign ADMIN)"}
+							],
+							"variable": [
+								{"key": "userId", "value": "user-uuid-here"}
+							]
+						},
+						"description": "Assign a role to a user.\\n\\nValid roles: VENDOR, FIELD_WORKER, PUBLIC\\n\\n(Cannot assign ADMIN role via API)"
+					}
+				},
+				{
+					"name": "Get User by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{"key": "token", "value": "{{adminToken}}", "type": "string"}]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/users/:userId",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "users", ":userId"],
+							"variable": [
+								{"key": "userId", "value": "user-uuid-here"}
+							]
+						},
+						"description": "Get any user's details by ID (Admin only)"
 					}
 				}
 			]

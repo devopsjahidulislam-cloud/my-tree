@@ -4,6 +4,7 @@ import com.mytree.auth.dto.FirebaseUserInfo;
 import com.mytree.common.exception.NotFoundException;
 import com.mytree.users.dto.UpdateProfileRequest;
 import com.mytree.users.dto.UserProfileResponse;
+import com.mytree.users.dto.UserResponse;
 import com.mytree.users.entity.UserEntity;
 import com.mytree.users.entity.UserRole;
 import com.mytree.users.repository.UserRepository;
@@ -163,5 +164,39 @@ public class UserService {
      */
     public long countActiveUsers() {
         return userRepository.countByIsActiveTrue();
+    }
+
+    /**
+     * Get user by ID as UserResponse DTO
+     */
+    public UserResponse getUserById(UUID userId) {
+        UserEntity user = findById(userId);
+        return UserResponse.from(user);
+    }
+
+    /**
+     * Assign role to user (Admin only)
+     * Returns UserResponse with updated role
+     */
+    @Transactional
+    public UserResponse assignRole(UUID userId, String roleName) {
+        UserRole newRole;
+        try {
+            newRole = UserRole.valueOf(roleName.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid role: " + roleName + ". Valid roles: ADMIN, VENDOR, FIELD_WORKER, PUBLIC");
+        }
+
+        // Prevent assigning ADMIN role via this endpoint for security
+        if (newRole == UserRole.ADMIN) {
+            throw new IllegalArgumentException("Cannot assign ADMIN role via this endpoint");
+        }
+
+        UserEntity user = findById(userId);
+        user.setRole(newRole);
+        UserEntity savedUser = userRepository.save(user);
+
+        log.info("✅ Assigned role {} to user {}", newRole, userId);
+        return UserResponse.from(savedUser);
     }
 }
