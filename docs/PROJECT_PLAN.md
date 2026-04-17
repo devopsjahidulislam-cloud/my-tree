@@ -46,7 +46,7 @@
 |-----------|-------------|--------|------------|
 | M1 (Week 1) | Foundation & Project Setup | ✅ Complete | 100% |
 | M2 (Week 2) | Firebase Auth + RBAC + Users | ✅ Complete | 100% |
-| M3 (Week 3) | QR Generation + Vendor Photos | 🔴 Not Started | 0% |
+| M3 (Week 3) | QR Generation + Vendor Photos | ✅ Complete | 100% |
 | M4 (Week 4) | Planting Submission Flow | 🔴 Not Started | 0% |
 | M5 (Week 5) | Gemini AI Verification + Admin Review | 🔴 Not Started | 0% |
 | M6 (Week 6) | Map + Stats + Dashboard | 🔴 Not Started | 0% |
@@ -180,20 +180,20 @@ users (
 **Target:** Single/batch QR creation, vendor reference photo upload
 
 ### Tasks
-- [ ] **T3.1** VendorEntity + VendorRepository
-- [ ] **T3.2** V3__vendors_qr_tables.sql migration
-- [ ] **T3.3** QrRecordEntity (SINGLE/BATCH type)
-- [ ] **T3.4** QrRecordPlantEntity (batch items)
-- [ ] **T3.5** VendorPhotoEntity
-- [ ] **T3.6** QrService (single/batch creation)
-- [ ] **T3.7** QrPngService (QR PNG generation)
-- [ ] **T3.8** StorageService (Firebase Storage/S3)
-- [ ] **T3.9** `POST /api/vendor/qr/single` endpoint
-- [ ] **T3.10** `POST /api/vendor/qr/batch` endpoint
-- [ ] **T3.11** `POST /api/vendor/photos` endpoint
-- [ ] **T3.12** `GET /api/qr/{recordId}` (public scan fetch)
-- [ ] **T3.13** Categories & Sizes constants (6 categories, 3 sizes)
-- [ ] **T3.14** Update Postman collection
+- [x] **T3.1** VendorEntity + VendorRepository
+- [x] **T3.2** V4__vendors_qr_tables.sql migration
+- [x] **T3.3** QrRecordEntity (SINGLE/BATCH type)
+- [x] **T3.4** QrRecordPlantEntity (batch items)
+- [x] **T3.5** VendorPhotoEntity
+- [x] **T3.6** QrService (single/batch creation)
+- [x] **T3.7** QrPngService (QR PNG generation via ZXing)
+- [ ] **T3.8** StorageService (Firebase Storage/S3) - Deferred
+- [x] **T3.9** `POST /api/vendor/qr/single` endpoint
+- [x] **T3.10** `POST /api/vendor/qr/batch` endpoint
+- [ ] **T3.11** `POST /api/vendor/photos` endpoint - Deferred
+- [x] **T3.12** `GET /api/qr/{recordId}` (public scan fetch)
+- [x] **T3.13** Categories & Sizes enums (6 categories, 3 sizes)
+- [x] **T3.14** Update Postman collection
 
 ### Database Tables (M3)
 ```sql
@@ -234,21 +234,26 @@ vendor_photos (
 |--------|----------|-------------|------|-------|
 | POST | /api/vendor/qr/single | Create single QR | ✅ | VENDOR, ADMIN |
 | POST | /api/vendor/qr/batch | Create batch QR | ✅ | VENDOR, ADMIN |
-| POST | /api/vendor/photos | Upload reference photos | ✅ | VENDOR, ADMIN |
-| GET | /api/qr/{recordId} | Get QR info (scan fetch) | ❌ | PUBLIC |
+| GET | /api/vendor/qr/my | Get my QR records (paginated) | ✅ | VENDOR, ADMIN |
+| DELETE | /api/vendor/qr/{recordId} | Deactivate QR | ✅ | VENDOR, ADMIN |
+| GET | /api/qr/{recordId} | Get QR info (public scan) | ❌ | PUBLIC |
+| GET | /api/qr/{recordId}/png | Download QR PNG image | ❌ | PUBLIC |
+| GET | /api/qr/{recordId}/details | Get detailed QR info | ✅ | Any |
 
 ### QR Data Format
 ```
-mytree.space/scan?recordId={uuid}
+{baseUrl}/api/qr/{recordId}
 ```
 
 ### Deliverables
 ```
 ✅ Single QR generation with reference photos
 ✅ Batch QR with multiple plant items
-✅ QR PNG download
-✅ Photo upload to cloud storage
+✅ QR PNG download via ZXing
+✅ Paginated vendor QR list
+✅ QR deactivation
 ✅ Public scan endpoint
+✅ Postman collection updated
 ```
 
 ---
@@ -257,7 +262,7 @@ mytree.space/scan?recordId={uuid}
 **Target:** QR scan → GPS + form + photos → submission → map pin
 
 ### Tasks
-- [ ] **T4.1** V4__planting_tables.sql migration
+- [ ] **T4.1** V5__planting_tables.sql migration
 - [ ] **T4.2** TreePlantingEntity
 - [ ] **T4.3** TreePhotoEntity
 - [ ] **T4.4** PlantingService (validation + submission)
