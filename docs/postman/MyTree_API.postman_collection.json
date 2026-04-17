@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "mytree-api-collection",
 		"name": "🌳 MyTree API",
-		"description": "MyTree Backend API Collection - Tree Planting Verification System\n\n## Setup Instructions\n\n1. Set `baseUrl` variable to your server URL\n2. Get Firebase ID Token from your app\n3. Set `authToken` variable with the token\n4. Start testing!\n\n## Milestones\n- M1: Foundation (Health check)\n- M2: Auth + Users (/me)\n- M3: QR Generation (vendor/qr/*)\n- M4: Planting Submission\n- M5: AI Verification + Admin Review\n- M6: Map + Stats",
+		"description": "MyTree Backend API Collection - Tree Planting Verification System\n\n## Setup Instructions\n\n1. Set `baseUrl` variable to your server URL\n2. Get Firebase ID Token from your app\n3. Set `authToken` variable with the token\n4. Start testing!\n\n## Request Headers\n- `X-Request-ID`: Optional. Send a UUID for distributed tracing. Server generates one if not provided.\n\n## Response Headers\n- `X-Request-ID`: Request correlation ID for tracing\n- `X-RateLimit-Remaining`: Requests remaining in current window\n- `X-RateLimit-Limit`: Maximum requests per window\n- `X-Content-Type-Options`: nosniff\n- `X-Frame-Options`: DENY\n\n## Rate Limits\n- Default: 100 requests/minute\n- Sensitive endpoints: 10 requests/minute\n\n## Milestones\n- M1: Foundation (Health check)\n- M2: Auth + Users (/me) + Infrastructure\n- M3: QR Generation (vendor/qr/*)\n- M4: Planting Submission\n- M5: AI Verification + Admin Review\n- M6: Map + Stats",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
@@ -16,6 +16,56 @@
 			"value": "mock-token-test-user-001",
 			"type": "string",
 			"description": "Mock token for dev mode. Format: mock-token-{firebase-uid}"
+		},
+		{
+			"key": "adminToken",
+			"value": "mock-token-admin-001",
+			"type": "string",
+			"description": "Admin mock token for testing admin endpoints"
+		},
+		{
+			"key": "vendorToken",
+			"value": "mock-token-vendor-001",
+			"type": "string",
+			"description": "Vendor mock token for testing vendor endpoints"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Generate unique X-Request-ID for each request",
+					"pm.request.headers.add({",
+					"    key: 'X-Request-ID',",
+					"    value: pm.variables.replaceIn('{{$guid}}')",
+					"});"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Validate response has X-Request-ID header",
+					"pm.test('Response has X-Request-ID header', function() {",
+					"    pm.response.to.have.header('X-Request-ID');",
+					"});",
+					"",
+					"// Validate security headers",
+					"pm.test('Response has security headers', function() {",
+					"    pm.response.to.have.header('X-Content-Type-Options');",
+					"    pm.response.to.have.header('X-Frame-Options');",
+					"});",
+					"",
+					"// Log rate limit info",
+					"if (pm.response.headers.get('X-RateLimit-Remaining')) {",
+					"    console.log('Rate Limit Remaining: ' + pm.response.headers.get('X-RateLimit-Remaining'));",
+					"}"
+				]
+			}
 		}
 	],
 	"auth": {
@@ -62,7 +112,7 @@
 		},
 		{
 			"name": "👤 M2 - Users",
-			"description": "User authentication and profile management.\n\n**Mock Auth (Dev Mode):**\nWhen `firebase.enabled=false`, use mock tokens:\n- Format: `mock-token-{firebase-uid}`\n- Example: `mock-token-test-user-001`\n\n**Mock Token Info:**\n- uid: {uid} from token\n- name: Mock User\n- phone: +8801700000000\n- email: mock@mytree.space",
+			"description": "User authentication and profile management.\\n\\n**Mock Auth (Dev Mode):**\\nWhen `firebase.enabled=false`, use mock tokens:\\n- Format: `mock-token-{firebase-uid}`\\n- Example: `mock-token-test-user-001`\\n\\n**Mock Token Info:**\\n- uid: {uid} from token\\n- name: Mock User\\n- phone: +8801700000000\\n- email: mock@mytree.space\\n\\n**Response Headers (All Requests):**\\n- `X-Request-ID`: Correlation ID for tracing\\n- `X-RateLimit-Remaining`: Requests left\\n- `X-RateLimit-Limit`: Max requests per window\\n- `X-Content-Type-Options`: nosniff\\n- `X-Frame-Options`: DENY",
 			"item": [
 				{
 					"name": "Get My Profile",

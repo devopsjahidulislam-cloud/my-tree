@@ -110,6 +110,33 @@ users (
 ✅ Postman collection with mock auth tokens
 ```
 
+### Professional Infrastructure (M2 Bonus)
+```
+✅ Request Tracing (X-Request-ID correlation)
+✅ MDC Structured Logging (userId, requestId, clientIp)
+✅ Security Headers (OWASP compliant)
+   - X-Content-Type-Options: nosniff
+   - X-Frame-Options: DENY
+   - X-XSS-Protection: 1; mode=block
+   - Content-Security-Policy
+   - Strict-Transport-Security (prod)
+✅ Rate Limiting (Bucket4j + Caffeine)
+   - @RateLimit annotation
+   - 429 response with X-RateLimit-* headers
+✅ Database Auditing (JPA Auditing)
+   - createdAt, updatedAt automatic
+   - createdBy, updatedBy from SecurityContext
+✅ Centralized Error Codes (ErrorCode enum)
+   - AUTH_*, USER_*, VALIDATION_*, SYSTEM_*, RATE_*
+✅ Structured JSON Logging (logback-spring.xml)
+   - Console: dev profile
+   - JSON: prod profile
+✅ Unit Tests (UserServiceTest)
+✅ Integration Tests (UserControllerIntegrationTest)
+✅ Docker Compose (PostgreSQL + Redis + PgAdmin)
+✅ Multi-stage Dockerfile
+```
+
 ---
 
 ## 🎯 Milestone 3: QR Generation + Vendor Photos (Week 3)
@@ -445,15 +472,22 @@ APP_BASE_URL=https://mytree.space
 
 প্রতিটি milestone এ ensure করুন:
 
-| Check | Description |
-|-------|-------------|
-| ⚡ Idempotency | Submission retry তে duplicate না হয় |
-| 🚦 Rate Limiting | OTP + public endpoints protected |
-| 🔒 Upload Security | File type/size validation |
-| 🔄 Async Retry | Gemini failure তে retry + DLQ |
-| 📝 Audit Log | Admin actions logged |
-| 🔐 Privacy | Public response এ phone/exact GPS leak না হয় |
-| 📇 Indexing | planted_at, verification_status, geo |
+| Check | Description | Status |
+|-------|-------------|--------|
+| 🔍 Request Tracing | X-Request-ID for distributed tracing | ✅ M2 |
+| 📝 Structured Logging | MDC context (userId, requestId) | ✅ M2 |
+| 🛡️ Security Headers | OWASP compliant headers | ✅ M2 |
+| ⚡ Idempotency | Submission retry তে duplicate না হয় | 🔴 M4 |
+| 🚦 Rate Limiting | @RateLimit annotation, 429 response | ✅ M2 |
+| 🔒 Upload Security | File type/size validation | 🔴 M3 |
+| 🔄 Async Retry | Gemini failure তে retry + DLQ | 🔴 M5 |
+| 📝 Audit Log | Admin actions logged | ✅ M2 (JPA Auditing) |
+| 🔐 Privacy | Public response এ phone/exact GPS leak না হয় | 🔴 M4 |
+| 📇 Indexing | planted_at, verification_status, geo | 🔴 M4 |
+| 🧪 Unit Tests | Service layer tests | ✅ M2 |
+| 🧪 Integration Tests | Controller + MockMvc tests | ✅ M2 |
+| 🐳 Docker | Multi-stage Dockerfile + Compose | ✅ M2 |
+| 📊 Error Codes | Centralized ErrorCode enum | ✅ M2 |
 
 ---
 
