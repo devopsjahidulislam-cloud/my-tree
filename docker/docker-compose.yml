@@ -1,7 +1,26 @@
 version: '3.8'
 
+# ============================================
+# MyTree Backend - Docker Compose Configuration
+# ============================================
+# This file provides the complete development stack:
+# - PostgreSQL 16 (Database)
+# - Redis 7 (Caching & Rate Limiting)
+# - PgAdmin (Database Management)
+# - MyTree Backend (Spring Boot App) [Optional - comment out for local dev]
+#
+# Usage:
+#   Development:  docker-compose up -d postgres redis pgadmin
+#   Full Stack:   docker-compose up -d
+#   Logs:         docker-compose logs -f [service]
+#   Stop:         docker-compose down
+#   Clean:        docker-compose down -v (removes volumes)
+# ============================================
+
 services:
+  # ============================================
   # PostgreSQL Database
+  # ============================================
   postgres:
     image: postgres:16-alpine
     container_name: mytree-postgres
@@ -10,6 +29,7 @@ services:
       POSTGRES_DB: mytree
       POSTGRES_USER: mytree_user
       POSTGRES_PASSWORD: mytree_pass
+      TZ: Asia/Dhaka
     ports:
       - "5432:5432"
     volumes:
@@ -20,8 +40,32 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - mytree-network
 
-  # PgAdmin (Optional - for database management)
+  # ============================================
+  # Redis (Caching & Rate Limiting)
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: mytree-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mytree-network
+
+  # ============================================
+  # PgAdmin (Database Management)
+  # ============================================
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: mytree-pgadmin
@@ -37,13 +81,67 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - mytree-network
+    profiles:
+      - tools
 
+  # ============================================
+  # MyTree Backend Application
+  # ============================================
+  # Uncomment to run the app in Docker
+  # Or comment out for local development (gradle bootRun)
+  # ============================================
+  # app:
+  #   build:
+  #     context: ..
+  #     dockerfile: docker/Dockerfile
+  #   container_name: mytree-app
+  #   restart: unless-stopped
+  #   environment:
+  #     SPRING_PROFILES_ACTIVE: docker
+  #     DB_HOST: postgres
+  #     DB_PORT: 5432
+  #     DB_NAME: mytree
+  #     DB_USERNAME: mytree_user
+  #     DB_PASSWORD: mytree_pass
+  #     REDIS_HOST: redis
+  #     REDIS_PORT: 6379
+  #     FIREBASE_ENABLED: 'false'
+  #     RATE_LIMIT_ENABLED: 'true'
+  #     HSTS_ENABLED: 'false'
+  #     TZ: Asia/Dhaka
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 40s
+  #   networks:
+  #     - mytree-network
+
+# ============================================
+# Volumes
+# ============================================
 volumes:
   postgres_data:
     name: mytree_postgres_data
+  redis_data:
+    name: mytree_redis_data
   pgadmin_data:
     name: mytree_pgadmin_data
 
+# ============================================
+# Networks
+# ============================================
 networks:
-  default:
+  mytree-network:
     name: mytree-network
+    driver: bridge

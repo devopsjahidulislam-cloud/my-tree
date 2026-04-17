@@ -2,6 +2,7 @@ package com.mytree.auth.security;
 
 import com.mytree.auth.dto.FirebaseUserInfo;
 import com.mytree.auth.service.FirebaseTokenService;
+import com.mytree.common.logging.RequestContext;
 import com.mytree.users.entity.UserEntity;
 import com.mytree.users.service.UserService;
 import jakarta.servlet.FilterChain;
@@ -29,7 +30,14 @@ import java.util.List;
  * Intercepts requests with Authorization: Bearer {firebase-id-token}
  * Validates the token and sets up Spring Security context with user details.
  * 
- * If user doesn't exist in local DB, creates a new user automatically.
+ * Features:
+ * - Firebase ID token verification
+ * - Auto-creation of local user on first login
+ * - MDC context enrichment for request tracing
+ * - Graceful error handling (doesn't block unauthenticated requests)
+ * 
+ * @author MyTree Team
+ * @since 1.0.0
  */
 @Slf4j
 @Component
@@ -58,6 +66,9 @@ public class FirebaseAuthFilter extends OncePerRequestFilter {
                 
                 // Get or create local user
                 UserEntity user = userService.findOrCreateByFirebaseUid(firebaseUser);
+                
+                // Add user ID to MDC for logging correlation
+                RequestContext.setUserId(user.getId().toString());
                 
                 // Create authentication with user's role
                 List<SimpleGrantedAuthority> authorities = Collections.singletonList(

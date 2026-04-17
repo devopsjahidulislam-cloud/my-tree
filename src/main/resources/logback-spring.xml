@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================
+  MyTree Backend - Logback Configuration
+  ============================================
+  
+  Features:
+  - Structured JSON logging for production
+  - Console logging for development
+  - MDC context (requestId, userId, clientIp)
+  - Log file rotation
+  - Async logging for performance
+  
+  Profiles:
+  - Default (dev): Console output with pattern
+  - prod: JSON format for log aggregation
+  ============================================
+-->
+<configuration scan="true" scanPeriod="30 seconds">
+
+    <!-- ============================================ -->
+    <!-- Properties -->
+    <!-- ============================================ -->
+    <property name="LOG_PATH" value="${LOG_PATH:-logs}"/>
+    <property name="LOG_FILE" value="${LOG_FILE:-mytree}"/>
+    
+    <!-- Console pattern for development -->
+    <property name="CONSOLE_PATTERN" 
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) [%thread] %cyan(%logger{36}) - %X{requestId:-} %msg%n"/>
+    
+    <!-- File pattern (includes MDC context) -->
+    <property name="FILE_PATTERN" 
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId}] [%X{userId}] [%X{clientIp}] %logger{36} - %msg%n"/>
+
+    <!-- ============================================ -->
+    <!-- Console Appender (Development) -->
+    <!-- ============================================ -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ============================================ -->
+    <!-- File Appender (with rotation) -->
+    <!-- ============================================ -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${LOG_FILE}.log</file>
+        <encoder>
+            <pattern>${FILE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- Daily rollover -->
+            <fileNamePattern>${LOG_PATH}/${LOG_FILE}.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <!-- Max 100MB per file -->
+            <maxFileSize>100MB</maxFileSize>
+            <!-- Keep 30 days of history -->
+            <maxHistory>30</maxHistory>
+            <!-- Total size cap -->
+            <totalSizeCap>3GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!-- ============================================ -->
+    <!-- JSON Appender (Production) -->
+    <!-- ============================================ -->
+    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>requestId</includeMdcKeyName>
+            <includeMdcKeyName>userId</includeMdcKeyName>
+            <includeMdcKeyName>clientIp</includeMdcKeyName>
+            <includeMdcKeyName>httpMethod</includeMdcKeyName>
+            <includeMdcKeyName>requestUri</includeMdcKeyName>
+            <includeMdcKeyName>durationMs</includeMdcKeyName>
+            <customFields>{"app":"mytree-backend","env":"${SPRING_PROFILES_ACTIVE:-unknown}"}</customFields>
+            <timestampPattern>yyyy-MM-dd'T'HH:mm:ss.SSSZ</timestampPattern>
+        </encoder>
+    </appender>
+
+    <!-- ============================================ -->
+    <!-- Async Appender (Performance) -->
+    <!-- ============================================ -->
+    <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>512</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <includeCallerData>false</includeCallerData>
+        <neverBlock>true</neverBlock>
+        <appender-ref ref="FILE"/>
+    </appender>
+
+    <!-- ============================================ -->
+    <!-- Logger Configurations -->
+    <!-- ============================================ -->
+    
+    <!-- MyTree Application Loggers -->
+    <logger name="com.mytree" level="DEBUG"/>
+    
+    <!-- Spring Framework -->
+    <logger name="org.springframework" level="INFO"/>
+    <logger name="org.springframework.security" level="INFO"/>
+    <logger name="org.springframework.web" level="INFO"/>
+    
+    <!-- Hibernate / JPA -->
+    <logger name="org.hibernate" level="WARN"/>
+    <logger name="org.hibernate.SQL" level="DEBUG"/>
+    <logger name="org.hibernate.type.descriptor.sql" level="TRACE"/>
+    
+    <!-- Flyway -->
+    <logger name="org.flywaydb" level="INFO"/>
+    
+    <!-- Firebase -->
+    <logger name="com.google.firebase" level="WARN"/>
+    <logger name="com.google.auth" level="WARN"/>
+    
+    <!-- Reduce noise -->
+    <logger name="org.apache.catalina" level="WARN"/>
+    <logger name="org.apache.tomcat" level="WARN"/>
+    <logger name="io.netty" level="WARN"/>
+
+    <!-- ============================================ -->
+    <!-- Profile-specific Configuration -->
+    <!-- ============================================ -->
+    
+    <!-- Development Profile -->
+    <springProfile name="dev,default">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+        
+        <!-- Enable SQL logging in dev -->
+        <logger name="org.hibernate.SQL" level="DEBUG"/>
+    </springProfile>
+
+    <!-- Test Profile -->
+    <springProfile name="test">
+        <root level="WARN">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+        
+        <logger name="com.mytree" level="INFO"/>
+    </springProfile>
+
+    <!-- Production Profile -->
+    <springProfile name="prod,docker">
+        <root level="INFO">
+            <appender-ref ref="JSON"/>
+            <appender-ref ref="ASYNC_FILE"/>
+        </root>
+        
+        <!-- Less verbose in production -->
+        <logger name="com.mytree" level="INFO"/>
+        <logger name="org.hibernate.SQL" level="WARN"/>
+    </springProfile>
+
+</configuration>

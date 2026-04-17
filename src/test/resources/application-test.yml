@@ -1,0 +1,51 @@
+# ============================================
+# MyTree Backend - Test Profile Configuration
+# ============================================
+
+spring:
+  datasource:
+    # Use H2 in-memory database for tests
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL
+    driverClassName: org.h2.Driver
+    username: sa
+    password: 
+  
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  
+  flyway:
+    # Disable Flyway for tests (use JPA auto-create)
+    enabled: false
+
+# Disable Firebase for tests
+mytree:
+  firebase:
+    enabled: false
+  
+  # Enable rate limiting in tests with higher limits
+  ratelimit:
+    enabled: true
+    default-requests: 1000
+    default-duration-seconds: 60
+  
+  # Logging configuration for tests
+  logging:
+    slow-request-threshold-ms: 5000
+    log-request-body: false
+    log-response-body: false
+  
+  # Security headers
+  security:
+    hsts-enabled: false
+    csp-enabled: false
+
+# Reduce logging noise in tests
+logging:
+  level:
+    root: WARN
+    com.mytree: INFO
+    org.springframework.security: WARN
+    org.hibernate: WARN
