@@ -7,14 +7,64 @@
 
 ## 📋 Table of Contents
 
-1. [Authentication](#authentication)
-2. [User Endpoints](#user-endpoints)
-3. [Vendor/QR Endpoints](#vendorqr-endpoints)
-4. [Planting Endpoints](#planting-endpoints)
-5. [Verification Endpoints (Admin)](#verification-endpoints-admin)
-6. [Map Endpoints](#map-endpoints)
-7. [Stats Endpoints](#stats-endpoints)
-8. [Error Responses](#error-responses)
+1. [Request/Response Format](#requestresponse-format)
+2. [Authentication](#authentication)
+3. [User Endpoints](#user-endpoints)
+4. [Vendor/QR Endpoints](#vendorqr-endpoints)
+5. [Planting Endpoints](#planting-endpoints)
+6. [Verification Endpoints (Admin)](#verification-endpoints-admin)
+7. [Map Endpoints](#map-endpoints)
+8. [Stats Endpoints](#stats-endpoints)
+9. [Error Responses](#error-responses)
+
+---
+
+## 📡 Request/Response Format
+
+### Request Headers
+
+| Header | Required | Description |
+|--------|----------|-------------|
+| `Authorization` | For protected endpoints | `Bearer <firebase_id_token>` |
+| `Content-Type` | For POST/PATCH | `application/json` |
+| `X-Request-ID` | Optional | Client-provided correlation ID |
+
+### Response Headers
+
+All responses include these headers:
+
+| Header | Description |
+|--------|-------------|
+| `X-Request-ID` | Correlation ID for tracing |
+| `X-RateLimit-Limit` | Max requests allowed |
+| `X-RateLimit-Remaining` | Remaining requests |
+| `X-RateLimit-Reset` | Seconds until reset |
+| `X-Content-Type-Options` | nosniff |
+| `X-Frame-Options` | DENY |
+
+### Standard Response Format
+
+**Success Response:**
+```json
+{
+  "success": true,
+  "data": { ... },
+  "timestamp": "2026-04-17T20:00:00Z"
+}
+```
+
+**Error Response:**
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human readable message",
+    "details": { ... }
+  },
+  "timestamp": "2026-04-17T20:00:00Z"
+}
+```
 
 ---
 
@@ -33,6 +83,20 @@
 Authorization: Bearer <firebase_id_token>
 ```
 
+### Mock Authentication (Development Only)
+
+When `FIREBASE_ENABLED=false`, use mock tokens:
+
+```
+Authorization: Bearer mock-token-{any-user-id}
+```
+
+Example:
+```bash
+curl -H "Authorization: Bearer mock-token-test-user-001" \
+     http://localhost:8080/api/me
+```
+
 ---
 
 ## 👤 User Endpoints
@@ -40,7 +104,8 @@ Authorization: Bearer <firebase_id_token>
 ### GET /api/me
 **Description:** Get current logged in user profile
 
-**Auth Required:** ✅ Yes
+**Auth Required:** ✅ Yes  
+**Rate Limit:** 100 req/min
 
 **Response (200):**
 ```json
@@ -49,7 +114,8 @@ Authorization: Bearer <firebase_id_token>
   "data": {
     "id": "uuid",
     "name": "John Doe",
-    "phone": "+8801712345678",
+    "phoneE164": "+8801712345678",
+    "email": "john@example.com",
     "role": "FIELD_WORKER",
     "avatarUrl": "https://storage.mytree.space/avatars/...",
     "createdAt": "2026-04-15T10:30:00Z"
@@ -62,7 +128,8 @@ Authorization: Bearer <firebase_id_token>
 ### PATCH /api/me
 **Description:** Update current user profile
 
-**Auth Required:** ✅ Yes
+**Auth Required:** ✅ Yes  
+**Rate Limit:** 30 req/min
 
 **Request Body:**
 ```json
@@ -72,6 +139,10 @@ Authorization: Bearer <firebase_id_token>
 }
 ```
 
+**Validation Rules:**
+- `name`: 1-255 characters
+- `avatarUrl`: Valid URL format (http/https)
+
 **Response (200):**
 ```json
 {
@@ -79,7 +150,7 @@ Authorization: Bearer <firebase_id_token>
   "data": {
     "id": "uuid",
     "name": "Updated Name",
-    "phone": "+8801712345678",
+    "phoneE164": "+8801712345678",
     "role": "FIELD_WORKER",
     "avatarUrl": "https://...",
     "updatedAt": "2026-04-15T11:00:00Z"
@@ -89,13 +160,31 @@ Authorization: Bearer <firebase_id_token>
 
 ---
 
+### GET /api/me/role
+**Description:** Get current user's role
+
+**Auth Required:** ✅ Yes
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": "PUBLIC"
+}
+```
+
+**Possible Roles:** `ADMIN`, `VENDOR`, `FIELD_WORKER`, `PUBLIC`
+
+---
+
 ## 🏷️ Vendor/QR Endpoints
 
 ### POST /api/vendor/qr/single
 **Description:** Create a single QR code for one plant
 
 **Auth Required:** ✅ Yes  
-**Roles:** VENDOR, ADMIN
+**Roles:** VENDOR, ADMIN  
+**Rate Limit:** 30 req/min
 
 **Request Body:**
 ```json
@@ -611,17 +700,39 @@ GET /api/map/trees?bbox=90.3,23.7,90.5,23.9&page=0&size=50
 }
 ```
 
+### Error Code Categories
+
+| Prefix | Category | Example |
+|--------|----------|---------|
+| `AUTH_*` | Authentication | AUTH_TOKEN_INVALID |
+| `USER_*` | User management | USER_NOT_FOUND |
+| `VALIDATION_*` | Input validation | VALIDATION_ERROR |
+| `QR_*` | QR operations | QR_ALREADY_USED |
+| `PLANTING_*` | Tree planting | PLANTING_DUPLICATE |
+| `VERIFICATION_*` | AI verification | VERIFICATION_FAILED |
+| `MEDIA_*` | File uploads | MEDIA_FILE_TOO_LARGE |
+| `RATE_*` | Rate limiting | RATE_LIMIT_EXCEEDED |
+| `SYSTEM_*` | Internal errors | SYSTEM_INTERNAL_ERROR |
+
 ### Common Error Codes
 
 | HTTP Status | Code | Description |
 |-------------|------|-------------|
-| 400 | `VALIDATION_ERROR` | Invalid request body/params |
-| 401 | `UNAUTHORIZED` | Missing or invalid auth token |
-| 403 | `FORBIDDEN` | Insufficient permissions |
-| 404 | `NOT_FOUND` | Resource not found |
-| 409 | `CONFLICT` | Duplicate submission (requestId) |
-| 429 | `RATE_LIMITED` | Too many requests |
-| 500 | `INTERNAL_ERROR` | Server error |
+| 400 | `VALIDATION_001` | Invalid request body/params |
+| 401 | `AUTH_001` | Missing authentication token |
+| 401 | `AUTH_002` | Invalid authentication token |
+| 401 | `AUTH_003` | Expired authentication token |
+| 403 | `AUTH_004` | Insufficient permissions |
+| 404 | `USER_001` | User not found |
+| 404 | `QR_001` | QR record not found |
+| 404 | `PLANTING_001` | Tree planting not found |
+| 409 | `PLANTING_002` | Duplicate submission (requestId) |
+| 409 | `QR_002` | QR code already used |
+| 410 | `QR_003` | QR code expired |
+| 413 | `MEDIA_002` | File size exceeds limit |
+| 429 | `RATE_001` | Too many requests |
+| 500 | `SYSTEM_001` | Internal server error |
+| 503 | `SYSTEM_002` | Service temporarily unavailable |
 
 ### Example Error Responses
 
@@ -630,7 +741,7 @@ GET /api/map/trees?bbox=90.3,23.7,90.5,23.9&page=0&size=50
 {
   "success": false,
   "error": {
-    "code": "VALIDATION_ERROR",
+    "code": "VALIDATION_001",
     "message": "Invalid request body",
     "details": {
       "fields": {
@@ -647,7 +758,7 @@ GET /api/map/trees?bbox=90.3,23.7,90.5,23.9&page=0&size=50
 {
   "success": false,
   "error": {
-    "code": "UNAUTHORIZED",
+    "code": "AUTH_002",
     "message": "Invalid or expired authentication token"
   }
 }
@@ -658,8 +769,8 @@ GET /api/map/trees?bbox=90.3,23.7,90.5,23.9&page=0&size=50
 {
   "success": false,
   "error": {
-    "code": "FORBIDDEN",
-    "message": "You don't have permission to access this resource",
+    "code": "AUTH_004",
+    "message": "Insufficient permissions for this operation",
     "details": {
       "requiredRole": "ADMIN",
       "currentRole": "FIELD_WORKER"
@@ -673,11 +784,26 @@ GET /api/map/trees?bbox=90.3,23.7,90.5,23.9&page=0&size=50
 {
   "success": false,
   "error": {
-    "code": "CONFLICT",
-    "message": "Duplicate submission detected",
+    "code": "PLANTING_002",
+    "message": "Duplicate planting submission",
     "details": {
-      "existingPlantingId": "uuid",
+      "existingResourceId": "uuid",
       "requestId": "client-request-id"
+    }
+  }
+}
+```
+
+**Rate Limit Exceeded (429):**
+```json
+{
+  "success": false,
+  "error": {
+    "code": "RATE_001",
+    "message": "Too many requests. Please try again later.",
+    "details": {
+      "retryAfterSeconds": 30,
+      "limit": 100
     }
   }
 }
@@ -687,15 +813,24 @@ GET /api/map/trees?bbox=90.3,23.7,90.5,23.9&page=0&size=50
 
 ## 📝 Notes
 
+### Architecture Documentation
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for:
+- Request tracing (X-Request-ID)
+- Security headers
+- Rate limiting configuration
+- Database auditing
+- Logging setup
+
 ### Postman Collection
 Import the Postman collection from: `docs/postman/MyTree_API.postman_collection.json`
 
 ### Rate Limits
 - Public endpoints: 100 requests/minute
-- Authenticated endpoints: 300 requests/minute
-- OTP requests: 5 requests/minute per phone number
+- Authenticated endpoints: 100 requests/minute
+- Sensitive endpoints (OTP): 10 requests/minute per IP
 
 ### File Upload
 - Max file size: 10MB
+- Max request size: 50MB
 - Allowed types: `image/jpeg`, `image/png`, `image/webp`
 - Recommended: Compress images client-side before upload

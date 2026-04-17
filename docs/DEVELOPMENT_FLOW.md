@@ -84,6 +84,36 @@ Flyway migration run কর
 
 # Database check
 Database tables দেখাও
+
+# Redis start
+Redis Docker container start কর
+```
+
+### Testing
+```
+# Unit tests run
+Unit tests run কর
+
+# Integration tests
+Integration tests run কর UserController এর
+
+# All tests
+সব tests run কর
+
+# Test coverage check
+Test coverage report দাও
+```
+
+### Infrastructure
+```
+# Request tracing check
+Request ID ঠিকমত কাজ করছে কিনা test কর
+
+# Rate limiting test
+Rate limiting test কর
+
+# Security headers check
+Response headers দেখাও
 ```
 
 ---
@@ -111,6 +141,8 @@ UserEntity + Repository + Service তৈরি কর
 GET /api/me endpoint বানাও
 PATCH /api/me endpoint বানাও
 RBAC implement কর (ADMIN, VENDOR, FIELD_WORKER, PUBLIC)
+Unit tests লিখ UserService এর জন্য
+Integration tests লিখ UserController এর জন্য
 ```
 
 ### Milestone 3: QR Generation
@@ -176,12 +208,19 @@ Postman এ সব endpoints test কর এই milestone এর
 
 ### Error Response Check
 ```
-Error responses সব ঠিক আছে কিনা check কর
+Error responses সব ঠিক আছে কিনা check কর (ErrorCode enum use হচ্ছে কিনা)
 ```
 
 ### Documentation
 ```
 API_DOCS.md update হয়েছে কিনা verify কর
+ARCHITECTURE.md update হয়েছে কিনা verify কর
+```
+
+### Tests
+```
+Unit tests pass হচ্ছে কিনা check কর
+Integration tests pass হচ্ছে কিনা check কর
 ```
 
 ### Demo Preparation
