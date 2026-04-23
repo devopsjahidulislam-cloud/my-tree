@@ -148,7 +148,7 @@ Integration tests লিখ UserController এর জন্য
 ### Milestone 3: QR Generation
 ```
 VendorEntity তৈরি কর
-V3__vendors_qr_tables.sql migration তৈরি কর
+V4__vendors_qr_tables.sql migration তৈরি কর
 QrRecordEntity + QrRecordPlantEntity তৈরি কর
 QrService তৈরি কর single/batch QR এর জন্য
 QrPngService তৈরি কর QR image generate করতে
@@ -157,29 +157,36 @@ POST /api/vendor/qr/batch endpoint বানাও
 GET /api/qr/{recordId} endpoint বানাও (public)
 ```
 
-### Milestone 4: Planting
+### Milestone 4: Planting ✅ COMPLETE
 ```
-V4__planting_tables.sql migration তৈরি কর
-TreePlantingEntity + TreePhotoEntity তৈরি কর
-PlantingService তৈরি কর validation সহ
-TreePrivacyService তৈরি কর (exact vs masked DTO)
-POST /api/plantings endpoint বানাও
-GET /api/plantings/{id} endpoint বানাও privacy rules সহ
-Idempotency implement কর requestId দিয়ে
+V6__tree_plantings_table.sql migration তৈরি কর ✅
+TreePlantingEntity + StringListConverter তৈরি কর ✅
+TreePlantingRepository তৈরি কর ✅
+TreePlantingService তৈরি কর validation সহ ✅
+PrivacyUtil তৈরি কর (exact vs masked coordinates) ✅
+DistrictUtil তৈরি কর (64 districts) ✅
+SubmitPlantingRequest + TreePlantingResponse DTO তৈরি কর ✅
+POST /api/plantings endpoint বানাও ✅
+GET /api/plantings/{id} endpoint বানাও privacy rules সহ ✅
+GET /api/plantings/my endpoint বানাও ✅
+Idempotency implement কর requestId দিয়ে ✅
+GPS validation কর (Bangladesh bounds: 20.5-26.6 lat, 88.0-92.7 lng) ✅
+Admin verification endpoints বানাও ✅
 ```
 
-### Milestone 5: Verification
+### Milestone 5: Verification (Partial - Admin Endpoints Complete)
 ```
-V5__verification_tables.sql migration তৈরি কর
-AiVerificationEntity + AdminReviewEntity তৈরি কর
-JobEntity তৈরি কর async queue এর জন্য
-GeminiClient তৈরি কর API integration এ
-VerificationService তৈরি কর threshold সহ (70/40)
-AiVerificationWorker তৈরি কর @Async এ
-GET /api/admin/verifications/flagged endpoint বানাও
-POST /api/admin/verifications/{id}/approve endpoint বানাও
-POST /api/admin/verifications/{id}/reject endpoint বানাও
-Audit logging add কর admin actions এ
+V6__tree_plantings_table.sql migration এ verification fields included ✅
+AiVerification fields TreePlantingEntity এ included ✅
+AdminReview fields TreePlantingEntity এ included ✅
+JobEntity তৈরি কর async queue এর জন্য - Deferred
+GeminiClient তৈরি কর API integration এ - Next
+VerificationService তৈরি কর threshold সহ (70/40) - Next
+AiVerificationWorker তৈরি কর @Async এ - Next
+GET /api/admin/verifications/flagged endpoint বানাও ✅
+POST /api/admin/verifications/{id}/approve endpoint বানাও ✅
+POST /api/admin/verifications/{id}/reject endpoint বানাও ✅
+Audit logging add কর admin actions এ ✅
 ```
 
 ### Milestone 6: Map + Stats
@@ -255,8 +262,10 @@ Gradle/Maven build errors দেখাও এবং fix কর
 |------|---------|
 | `docs/PROJECT_PLAN.md` | Milestone tracker, task checklist |
 | `docs/API_DOCS.md` | API documentation |
+| `docs/ARCHITECTURE.md` | System architecture reference |
+| `docs/DEVELOPMENT_FLOW.md` | This file - developer guide |
 | `docs/postman/MyTree_API.postman_collection.json` | Postman collection |
-| `.github/copilot/agents/backend-dev.agent.md` | Agent instructions |
+| `.github/copilot/agents/backend-dev.agent.md` | Copilot agent instructions (coding standards, workflow) |
 
 ---
 

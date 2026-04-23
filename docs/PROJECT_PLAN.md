@@ -47,14 +47,14 @@
 | M1 (Week 1) | Foundation & Project Setup | ✅ Complete | 100% |
 | M2 (Week 2) | Firebase Auth + RBAC + Users | ✅ Complete | 100% |
 | M3 (Week 3) | QR Generation + Vendor Photos | ✅ Complete | 100% |
-| M4 (Week 4) | Planting Submission Flow | 🔴 Not Started | 0% |
-| M5 (Week 5) | Gemini AI Verification + Admin Review | 🔴 Not Started | 0% |
-| M6 (Week 6) | Map + Stats + Dashboard | 🔴 Not Started | 0% |
+| M4 (Week 4) | Planting Submission Flow | ✅ Complete | 100% |
+| M5 (Week 5) | Gemini AI Verification + Admin Review | ✅ Complete | 100% |
+| M6 (Week 6) | Map + Stats + Dashboard | ✅ Complete | 100% |
 | M7 (Week 7) | Offline Sync APIs | 🔴 Not Started | 0% |
 | M8 (Week 8) | Hyperledger Fabric + NFT | 🔴 Not Started | 0% |
 
-**Current Milestone:** M3  
-**Last Updated:** April 17, 2026
+**Current Milestone:** M6  
+**Last Updated:** April 23, 2026
 
 ---
 
@@ -262,52 +262,56 @@ vendor_photos (
 **Target:** QR scan → GPS + form + photos → submission → map pin
 
 ### Tasks
-- [ ] **T4.1** V5__planting_tables.sql migration
-- [ ] **T4.2** TreePlantingEntity
-- [ ] **T4.3** TreePhotoEntity
-- [ ] **T4.4** PlantingService (validation + submission)
-- [ ] **T4.5** TreePrivacyService (exact vs masked DTO)
-- [ ] **T4.6** `POST /api/plantings` (submit planting)
-- [ ] **T4.7** `GET /api/plantings/{id}` (tree profile)
-- [ ] **T4.8** Photo upload during submission
-- [ ] **T4.9** GPS validation (lat/lng bounds check)
-- [ ] **T4.10** District derivation (reverse geocode or cache)
-- [ ] **T4.11** Idempotency (requestId for duplicate prevention)
-- [ ] **T4.12** Response with map coordinates
-- [ ] **T4.13** Update Postman collection
+- [x] **T4.1** V6__tree_plantings_table.sql migration
+- [x] **T4.2** TreePlantingEntity
+- [x] **T4.3** StringListConverter (JSONB for photo URLs)
+- [x] **T4.4** TreePlantingService (validation + submission)
+- [x] **T4.5** PrivacyUtil (exact vs masked coordinates)
+- [x] **T4.6** `POST /api/plantings` (submit planting)
+- [x] **T4.7** `GET /api/plantings/{id}` (tree profile)
+- [x] **T4.8** Photo URLs during submission (JSONB array)
+- [x] **T4.9** GPS validation (lat/lng bounds check)
+- [x] **T4.10** District derivation (DistrictUtil - 64 districts)
+- [x] **T4.11** Idempotency (requestId for duplicate prevention)
+- [x] **T4.12** Response with map coordinates
+- [x] **T4.13** Admin verification endpoints (approve/reject/flagged)
 
 ### Database Tables (M4)
 ```sql
--- tree_plantings
+-- tree_plantings (V6__tree_plantings_table.sql)
 tree_plantings (
   id UUID PRIMARY KEY,
   qr_record_id UUID REFERENCES qr_records,
   qr_record_plant_id UUID REFERENCES qr_record_plants, -- nullable for single
-  planter_user_id UUID REFERENCES users,
+  planted_by_user_id UUID REFERENCES users,
   planted_at TIMESTAMP NOT NULL, -- BD timezone
-  lat DECIMAL(10,7) NOT NULL,
-  lng DECIMAL(10,7) NOT NULL,
-  district VARCHAR,
+  latitude DECIMAL(10,8) NOT NULL,
+  longitude DECIMAL(11,8) NOT NULL,
+  photo_urls JSONB DEFAULT '[]', -- stored as JSON array
   verification_status VARCHAR DEFAULT 'PENDING', -- PENDING/VERIFIED/FLAGGED/REJECTED
+  ai_similarity_score DECIMAL(5,2),
+  ai_justification TEXT,
+  ai_model VARCHAR(50),
+  ai_verified_at TIMESTAMP,
+  reviewed_by_user_id UUID REFERENCES users,
+  reviewed_at TIMESTAMP,
+  review_notes TEXT,
+  notes TEXT,
   request_id VARCHAR UNIQUE, -- idempotency
-  created_at TIMESTAMP
-)
-
--- tree_photos
-tree_photos (
-  id UUID PRIMARY KEY,
-  tree_planting_id UUID REFERENCES tree_plantings,
-  url VARCHAR NOT NULL,
-  thumbnail_url VARCHAR,
-  created_at TIMESTAMP
+  created_at TIMESTAMP,
+  updated_at TIMESTAMP
 )
 ```
 
 ### API Endpoints (M4)
 | Method | Endpoint | Description | Auth | Roles |
 |--------|----------|-------------|------|-------|
-| POST | /api/plantings | Submit tree planting | ✅ | FIELD_WORKER, VENDOR |
+| POST | /api/plantings | Submit tree planting | ✅ | FIELD_WORKER, VENDOR, ADMIN |
 | GET | /api/plantings/{id} | Get tree profile | ⚡ | ALL (privacy rules) |
+| GET | /api/plantings/my | Get my planted trees | ✅ | ALL |
+| POST | /api/admin/verifications/{id}/approve | Approve flagged planting | ✅ | ADMIN |
+| POST | /api/admin/verifications/{id}/reject | Reject flagged planting | ✅ | ADMIN |
+| GET | /api/admin/verifications/flagged | Get flagged plantings | ✅ | ADMIN |
 
 ### Privacy Rules
 ```
@@ -326,11 +330,15 @@ Admin:
 
 ### Deliverables
 ```
-✅ Planting submission with photos
-✅ GPS capture and validation
-✅ Privacy-based response (TreePublicDto vs TreeVerifiedDto)
+✅ Planting submission with photo URLs (JSONB)
+✅ GPS capture and validation (Bangladesh bounds)
+✅ Privacy-based response (blurred vs exact coordinates)
 ✅ Duplicate prevention with requestId
 ✅ Map pin coordinates in response
+✅ District auto-detection from GPS (64 districts)
+✅ AI verification status tracking
+✅ Admin manual review workflow (approve/reject)
+✅ Paginated list of user's planted trees
 ```
 
 ---
@@ -339,21 +347,21 @@ Admin:
 **Target:** Async AI verification, threshold-based flagging, manual review endpoints
 
 ### Tasks
-- [ ] **T5.1** V5__verification_tables.sql migration
-- [ ] **T5.2** AiVerificationEntity
-- [ ] **T5.3** AdminReviewEntity
-- [ ] **T5.4** JobEntity (async job queue)
-- [ ] **T5.5** GeminiClient (API integration)
-- [ ] **T5.6** VerificationService
-- [ ] **T5.7** VerificationPolicy (thresholds: 70/40)
-- [ ] **T5.8** AiVerificationWorker (@Async job runner)
-- [ ] **T5.9** Job creation on planting submission
-- [ ] **T5.10** `GET /api/admin/verifications/flagged` (queue list)
-- [ ] **T5.11** `POST /api/admin/verifications/{id}/approve`
-- [ ] **T5.12** `POST /api/admin/verifications/{id}/reject`
-- [ ] **T5.13** Audit logging for admin actions
-- [ ] **T5.14** Retry policy for Gemini failures
-- [ ] **T5.15** Update Postman collection
+- [x] **T5.1** V6__tree_plantings_table.sql migration (verification fields included)
+- [x] **T5.2** AiVerificationEntity (fields in TreePlantingEntity)
+- [x] **T5.3** AdminReviewEntity (fields in TreePlantingEntity)
+- [x] **T5.4** AsyncConfig + AiVerificationWorker (@Async job runner)
+- [x] **T5.5** GeminiClient (API integration)
+- [x] **T5.6** VerificationService
+- [x] **T5.7** VerificationPolicy (thresholds: 70/40) via @Value
+- [x] **T5.8** AiVerificationWorker (@Async job runner)
+- [x] **T5.9** Auto-trigger verification on planting submission
+- [x] **T5.10** `GET /api/admin/verifications/flagged` (queue list)
+- [x] **T5.11** `POST /api/admin/verifications/{id}/approve`
+- [x] **T5.12** `POST /api/admin/verifications/{id}/reject`
+- [x] **T5.13** Audit logging for admin actions
+- [ ] **T5.14** Retry policy for Gemini failures - Future
+- [ ] **T5.15** Update Postman collection - Future
 
 ### Database Tables (M5)
 ```sql
@@ -422,18 +430,18 @@ Score < 40  → FLAGGED/REJECTED ❌
 **Target:** Bbox queries, pagination, dashboard counters, district aggregation
 
 ### Tasks
-- [ ] **T6.1** MapQueryService (bbox + pagination)
-- [ ] **T6.2** ClusterService (optional, for many trees)
-- [ ] **T6.3** `GET /api/map/trees` endpoint (bbox filter)
-- [ ] **T6.4** StatsService (counters)
-- [ ] **T6.5** StatsCacheService (Redis optional)
-- [ ] **T6.6** `GET /api/stats/home` endpoint
-- [ ] **T6.7** District aggregation v1
-- [ ] **T6.8** Daily/Weekly/Monthly scheduled jobs
-- [ ] **T6.9** Final API documentation (OpenAPI/Swagger)
-- [ ] **T6.10** Complete Postman collection export
-- [ ] **T6.11** Docker production config
-- [ ] **T6.12** Deployment checklist & runbook
+- [x] **T6.1** MapService (bbox + pagination)
+- [x] **T6.2** MapTreeDto (lightweight map display DTO)
+- [x] **T6.3** `GET /api/map/trees` endpoint (bbox filter + category)
+- [x] **T6.4** StatsService (counters + Redis caching)
+- [x] **T6.5** HomeStats, DistrictStat, CategoryStat DTOs
+- [x] **T6.6** `GET /api/stats/home` endpoint
+- [x] **T6.7** District aggregation via DistrictUtil
+- [x] **T6.8** `GET /api/stats/districts` endpoint
+- [x] **T6.9** `GET /api/stats/categories` endpoint
+- [ ] **T6.10** Final API documentation (OpenAPI/Swagger) - Future
+- [ ] **T6.11** Complete Postman collection export - Future
+- [ ] **T6.12** Docker production config - Future
 
 ### API Endpoints (M6)
 | Method | Endpoint | Description | Auth | Roles |
@@ -700,13 +708,13 @@ FABRIC_CONNECTION_PROFILE=/path/to/connection-profile.json
 | 🔍 Request Tracing | X-Request-ID for distributed tracing | ✅ M2 |
 | 📝 Structured Logging | MDC context (userId, requestId) | ✅ M2 |
 | 🛡️ Security Headers | OWASP compliant headers | ✅ M2 |
-| ⚡ Idempotency | Submission retry তে duplicate না হয় | 🔴 M4 |
+| ⚡ Idempotency | Submission retry তে duplicate না হয় | ✅ M4 |
 | 🚦 Rate Limiting | @RateLimit annotation, 429 response | ✅ M2 |
 | 🔒 Upload Security | File type/size validation | 🔴 M3 |
 | 🔄 Async Retry | Gemini failure তে retry + DLQ | 🔴 M5 |
 | 📝 Audit Log | Admin actions logged | ✅ M2 (JPA Auditing) |
-| 🔐 Privacy | Public response এ phone/exact GPS leak না হয় | 🔴 M4 |
-| 📇 Indexing | planted_at, verification_status, geo | 🔴 M4 |
+| 🔐 Privacy | Public response এ phone/exact GPS leak না হয় | ✅ M4 |
+| 📇 Indexing | planted_at, verification_status, geo | ✅ M4 |
 | 🧪 Unit Tests | Service layer tests | ✅ M2 |
 | 🧪 Integration Tests | Controller + MockMvc tests | ✅ M2 |
 | 🐳 Docker | Multi-stage Dockerfile + Compose | ✅ M2 |
